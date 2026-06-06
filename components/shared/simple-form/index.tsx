@@ -1,7 +1,17 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useForm } from "react-hook-form";
+import { SubmitHandler, useForm } from "react-hook-form";
+
+import { z } from "zod";
+
+// ③ Define your validation schema
+//    Every field lives here — no rules needed in register()
+const loginSchema = z.object({
+  email: z.string().email("Please enter a valid email"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
 
 interface formTypes {
   orderNo: number;
@@ -10,7 +20,12 @@ interface formTypes {
   email: string;
 }
 const SimpleForm = () => {
-  const { register, handleSubmit } = useForm<formTypes>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<formTypes>({
     defaultValues: {
       orderNo: new Date().valueOf(),
       customerName: "",
@@ -19,8 +34,9 @@ const SimpleForm = () => {
     },
   });
 
-  const onSubmit = (data: formTypes) => {
-    console.log("Data", data);
+  const onSubmit: SubmitHandler<formTypes> = async (data) => {
+    await new Promise((r) => setTimeout(r, 1500)); // simulate API call
+    console.log("Submitted:", data);
   };
 
   return (
@@ -46,6 +62,10 @@ const SimpleForm = () => {
             <Input type="email" {...register("email")} />
           </div>
         </div>
+
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Creating account..." : "Register"}
+        </Button>
       </form>
     </div>
   );
