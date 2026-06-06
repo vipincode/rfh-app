@@ -2,16 +2,16 @@
 
 commit_msg=$(cat "$1")
 
-pattern="^(feat|fix|docs|style|refactor|test|build|ci|chore): .+"
+pattern="^(feat|fix|docs|style|refactor|test|build|ci|chore)(\([a-zA-Z0-9_-]+\))?: .+"
 
 if ! echo "$commit_msg" | grep -Eq "$pattern"; then
   echo ""
   echo "❌ Invalid commit message"
   echo ""
-  echo "Use:"
-  echo "feat: setup eslint"
-  echo "fix: login bug"
-  echo "docs: update readme"
+  echo "Allowed:"
+  echo "feat: add login"
+  echo "fix(doc): update docs"
+  echo "refactor(auth): improve login"
   echo ""
 
   exit 1

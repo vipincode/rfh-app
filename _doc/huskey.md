@@ -1,52 +1,90 @@
-# Production Grade Husky Setup (Next.js + ESLint + Prettier)
+# Git Automation Workflow (Husky + Next.js)
 
 ## Goal
 
-Automate quality checks:
+Automate project quality checks using Git hooks.
+
+Requirements:
+
+- Validate commits
+- Run checks before commit
+- Build before push
+- Keep workflow fast
+
+Final flow:
 
 ```txt
 git commit
 ↓
-Lint + Format only changed files
+Validate commit message
+↓
+Run lint
+↓
+Commit
 
 git push
 ↓
-Run production build
+Run build
 ↓
-Allow push only if build succeeds
+Push
 ```
 
 ---
 
-# 1. Install dependencies
+# What is Husky?
+
+Husky allows running commands automatically during Git events.
+
+Examples:
+
+```txt
+pre-commit
+commit-msg
+pre-push
+```
+
+Flow:
+
+```txt
+Git Action
+↓
+Husky Hook
+↓
+Execute Script
+```
+
+Example:
+
+```txt
+git commit
+↓
+pre-commit
+↓
+npm run lint
+```
+
+---
+
+# Install
 
 ```bash
-npm install -D husky lint-staged
+npm install -D husky
 ```
 
-Why:
-
-- `husky` → Git hooks
-- `lint-staged` → run only on staged files
-
----
-
-# 2. Initialize Husky
-
-Run:
+Initialize:
 
 ```bash
 npx husky init
 ```
 
-This creates:
+Creates:
 
 ```txt
 .husky/
  └── pre-commit
 ```
 
-and adds:
+Add script:
 
 ```json
 {
@@ -56,13 +94,195 @@ and adds:
 }
 ```
 
-The `prepare` script ensures hooks are installed after dependency installation.
+Purpose:
+
+```txt
+npm install
+↓
+husky installs hooks
+```
 
 ---
 
-# 3. Update package.json
+# Pre Commit Hook
 
-Replace scripts with:
+File:
+
+```txt
+.husky/pre-commit
+```
+
+Content:
+
+```sh
+#!/usr/bin/env sh
+
+npm run lint
+```
+
+Flow:
+
+```txt
+git commit
+↓
+Run lint
+↓
+Pass
+↓
+Commit
+```
+
+If lint fails:
+
+```txt
+Commit blocked
+```
+
+---
+
+# Commit Message Validation
+
+Goal:
+
+Allow:
+
+```txt
+feat: setup eslint
+fix: login issue
+docs: update readme
+```
+
+Block:
+
+```txt
+Setup eslint
+updated files
+```
+
+File:
+
+```txt
+.husky/commit-msg
+```
+
+Content:
+
+```sh
+#!/usr/bin/env sh
+
+commit_msg=$(cat "$1")
+
+pattern="^(feat|fix|docs|style|refactor|test|build|ci|chore): .+"
+
+if ! echo "$commit_msg" | grep -Eq "$pattern"; then
+  echo ""
+  echo "Invalid commit message"
+  echo ""
+  echo "Example:"
+  echo "feat: setup husky"
+
+  exit 1
+fi
+```
+
+Flow:
+
+```txt
+git commit
+↓
+Validate message
+↓
+Accept / Reject
+```
+
+---
+
+# Pre Push Hook
+
+Goal:
+
+Prevent broken builds.
+
+Create:
+
+```txt
+.husky/pre-push
+```
+
+Content:
+
+```sh
+#!/usr/bin/env sh
+
+npm run build
+```
+
+Flow:
+
+```txt
+git push
+↓
+Build project
+↓
+Success
+↓
+Push
+```
+
+If build fails:
+
+```txt
+Push blocked
+```
+
+---
+
+# Why We Removed lint-staged
+
+Old approach:
+
+```txt
+Husky
+↓
+lint-staged
+↓
+lint only changed files
+```
+
+Current approach:
+
+```txt
+Husky
+↓
+npm scripts
+```
+
+Reason:
+
+- simpler
+- easier to maintain
+- enough for small/medium apps
+
+---
+
+# Final Folder Structure
+
+```txt
+project/
+│
+├── .husky/
+│   ├── pre-commit
+│   ├── commit-msg
+│   └── pre-push
+│
+├── package.json
+├── eslint.config.mjs
+└── next.config.ts
+```
+
+---
+
+# Final package.json
 
 ```json
 {
@@ -77,180 +297,51 @@ Replace scripts with:
 
     "lint:fix": "eslint . --fix",
 
-    "format": "prettier . --write",
-
-    "format:check": "prettier . --check",
-
-    "check": "npm run lint && npm run format:check",
-
     "prepare": "husky"
-  },
-
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx}": ["eslint --fix"],
-
-    "*.{json,md,css}": ["prettier --write"]
   }
 }
 ```
 
-Why:
-
-```txt
-Commit
-↓
-Only changed files checked
-↓
-Fast
-```
-
 ---
 
-# 4. Configure pre-commit hook
+# Daily Workflow
 
-Open:
-
-```txt
-.husky/pre-commit
-```
-
-Replace:
-
-```sh
-#!/usr/bin/env sh
-
-npx lint-staged
-```
-
-Now:
-
-```txt
-git commit
-↓
-ESLint --fix
-↓
-Prettier
-↓
-Commit
-```
-
-If checks fail:
-
-```txt
-Commit blocked
-```
-
----
-
-# 5. Configure pre-push hook
-
-Create:
-
-```txt
-.husky/pre-push
-```
-
-Add:
-
-```sh
-#!/usr/bin/env sh
-
-echo "Running production build..."
-
-npm run build
-```
-
-Make executable:
+Development:
 
 ```bash
-chmod +x .husky/pre-push
+npm run dev
 ```
 
-Now:
-
-```txt
-git push
-↓
-next build
-↓
-Pass → push
-Fail → block
-```
-
----
-
-# 6. Final structure
-
-```txt
-project/
-├── .husky/
-│   ├── pre-commit
-│   └── pre-push
-│
-├── eslint.config.mjs
-├── package.json
-├── .prettierrc
-```
-
----
-
-# Workflow
-
-## Commit
+Commit:
 
 ```bash
-git add .
-git commit -m "feature"
+git commit -m "feat: add login page"
 ```
 
-Runs:
-
-```txt
-lint-staged
-↓
-eslint --fix
-↓
-prettier
-↓
-commit
-```
-
----
-
-## Push
+Push:
 
 ```bash
 git push
 ```
 
-Runs:
-
-```txt
-next build
-↓
-success
-↓
-push
-```
-
 ---
 
-# Why this setup
-
-Avoid:
+# Mental Model
 
 ```txt
-Run eslint on whole project
-Run prettier on whole project
+Husky
+↓
+WHEN
+
+Scripts
+↓
+WHAT
+
+Git
+↓
+AUTOMATION
 ```
 
-because commits become slow.
-
-Prefer:
-
-```txt
-Commit → staged files only
-Push → full build
-```
-
-This keeps local development fast and still protects main branches.
+git commit -m "fix(ui): correct navbar spacing"
+git commit -m "feat(auth): add forgot password"
+git commit -m "docs(setup): update installation"
