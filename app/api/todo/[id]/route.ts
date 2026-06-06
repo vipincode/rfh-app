@@ -1,24 +1,28 @@
 import { connectDB } from "@/config/db";
-import Todo from "@/models/Todo";
+import Todo from "@/models/todo.model";
+import { success } from "@/utils/api-response";
+import { catchApi } from "@/utils/catch-api";
+import { updateTodoSchema } from "@/validations/todo.validation";
 
-export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+type Ctx = { params: Promise<{ id: string }> };
+
+export const DELETE = catchApi<Ctx>(async (_req, { params }) => {
   const { id } = await params;
   await connectDB();
 
   await Todo.findByIdAndDelete(id);
 
-  return Response.json({ success: true });
-}
+  return success(null);
+});
 
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export const PATCH = catchApi<Ctx>(async (req, { params }) => {
   const { id } = await params;
   await connectDB();
 
-  const body = await req.json();
+  const body: unknown = await req.json();
+  const data = updateTodoSchema.parse(body);
 
-  const todo = await Todo.findByIdAndUpdate(id, body, {
-    returnDocument: "after",
-  });
+  const todo = await Todo.findByIdAndUpdate(id, data, { returnDocument: "after" });
 
-  return Response.json(todo);
-}
+  return success(todo);
+});

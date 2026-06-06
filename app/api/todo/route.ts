@@ -1,31 +1,24 @@
 import { connectDB } from "@/config/db";
-import Todo from "@/models/Todo";
-import { NextResponse } from "next/server";
+import Todo from "@/models/todo.model";
+import { HTTP } from "@/constants/http-status";
+import { success } from "@/utils/api-response";
+import { catchApi } from "@/utils/catch-api";
+import { createTodoSchema } from "@/validations/todo.validation";
 
-export async function POST(req: Request) {
-  try {
-    await connectDB();
+export const POST = catchApi(async (req) => {
+  await connectDB();
 
-    const body = await req.json();
+  const body: unknown = await req.json();
+  const data = createTodoSchema.parse(body);
+  const todo = await Todo.create(data);
 
-    const todo = await Todo.create(body);
+  return success(todo, HTTP.CREATED);
+});
 
-    return NextResponse.json(todo);
-  } catch {
-    return NextResponse.json({ message: "Error creating todo" }, { status: 500 });
-  }
-}
+export const GET = catchApi(async () => {
+  await connectDB();
 
-export async function GET() {
-  try {
-    await connectDB();
+  const todos = await Todo.find().sort({ createdAt: -1 });
 
-    const todos = await Todo.find().sort({
-      createdAt: -1,
-    });
-
-    return NextResponse.json(todos);
-  } catch {
-    return NextResponse.json({ message: "Error fetching todos" }, { status: 500 });
-  }
-}
+  return success(todos);
+});

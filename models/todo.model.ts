@@ -1,4 +1,4 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { type Document, Schema } from "mongoose";
 
 export interface ITodo extends Document {
   title: string;
@@ -20,8 +20,7 @@ const TodoSchema = new Schema<ITodo>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-export default mongoose.models.Todo ||
-  mongoose.model<ITodo>("Todo", TodoSchema);
+export default mongoose.models.Todo || mongoose.model<ITodo>("Todo", TodoSchema);
