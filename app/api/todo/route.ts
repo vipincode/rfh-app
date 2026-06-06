@@ -1,4 +1,4 @@
-import { connectDB } from "@/lib/mongodb";
+import { connectDB } from "@/config/db";
 import Todo from "@/models/Todo";
 import { NextResponse } from "next/server";
 
@@ -12,10 +12,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(todo);
   } catch {
-    return NextResponse.json(
-      { message: "Error creating todo" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Error creating todo" }, { status: 500 });
   }
 }
 
@@ -29,9 +26,6 @@ export async function GET() {
 
     return NextResponse.json(todos);
   } catch {
-    return NextResponse.json(
-      { message: "Error fetching todos" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Error fetching todos" }, { status: 500 });
   }
 }
