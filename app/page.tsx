@@ -1,7 +1,10 @@
+import SimpleForm from "@/components/shared/simple-form";
+import PageWrapper from "@/components/shared/wrapper/page-wrapper";
+
 export default function Home() {
   return (
-    <div>
-      <h1>Hello World!</h1>
-    </div>
+    <PageWrapper>
+      <SimpleForm />
+    </PageWrapper>
   );
 }

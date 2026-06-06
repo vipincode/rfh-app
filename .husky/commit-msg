@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+
+commit_msg=$(cat "$1")
+
+pattern="^(feat|fix|docs|style|refactor|test|build|ci|chore)(\([a-zA-Z0-9_-]+\))?: .+"
+
+if ! echo "$commit_msg" | grep -Eq "$pattern"; then
+  echo ""
+  echo "❌ Invalid commit message"
+  echo ""
+  echo "Allowed:"
+  echo "feat: add login"
+  echo "fix(doc): update docs"
+  echo "refactor(auth): improve login"
+  echo ""
+
+  exit 1
+fi
