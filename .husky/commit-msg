@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+
+commit_msg=$(cat "$1")
+
+pattern="^(feat|fix|docs|style|refactor|test|build|ci|chore): .+"
+
+if ! echo "$commit_msg" | grep -Eq "$pattern"; then
+  echo ""
+  echo "❌ Invalid commit message"
+  echo ""
+  echo "Use:"
+  echo "feat: setup eslint"
+  echo "fix: login bug"
+  echo "docs: update readme"
+  echo ""
+
+  exit 1
+fi
