@@ -1,7 +1,7 @@
 import { connectDB } from "@/config/db";
 import { userService } from "@/services/user.service";
-import { catchApi } from "@/utils/catch-api";
 import { success } from "@/utils/api-response";
+import { catchApi } from "@/utils/catch-api";
 import { loginSchema } from "@/validations/auth.validation";
 
 export const POST = catchApi(async (req) => {
