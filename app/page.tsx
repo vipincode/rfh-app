@@ -1,4 +1,4 @@
-import SimpleForm from "@/components/shared/simple-form";
+import { SimpleForm } from "@/components/shared/simple-form";
 import PageWrapper from "@/components/shared/wrapper/page-wrapper";
 
 export default function Home() {
